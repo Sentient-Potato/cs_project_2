@@ -1,7 +1,7 @@
 import sys
 from PyQt6 import QtWidgets
-from project_two_gui import GUI # Imports GUI from project_one_gui.py
-#from project_one_logic import Controller
+from project_two_gui import GUI # Imports GUI from project_two_gui.py
+from project_two_logic import Controller
 
 # This code was directly copied from project_one_main.py. Minimal changes will be made
 
@@ -10,9 +10,9 @@ def main():
 
     window = QtWidgets.QMainWindow()
     gui = GUI()
-    gui.setupUi(window)  # Sets up the ui from project_one_gui.py
+    gui.setupUi(window)  # Sets up the ui from project_two_gui.py
 
-    #controller = Controller(gui)  # Shoved a brain into my monkey-rat program
+    controller = Controller(gui)  # Shoved a brain into my monkey-rat program
 
     window.show()
     app.exec()
