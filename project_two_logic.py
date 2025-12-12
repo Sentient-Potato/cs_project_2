@@ -77,6 +77,9 @@ class Controller: # The brain
         else:
             self.csv_file_remove_data(student_name)
             self.gui.create_a_class_output_message.setText(f"Student {student_name} has been removed from the roster")
+            student_removal_combo_box = self.gui.student_names_combo_box.findText(student_name)
+            if student_removal_combo_box != -1:
+                self.gui.student_names_combo_box.removeItem(student_removal_combo_box)
             self.gui.student_name_input.clear()
             pass
 
