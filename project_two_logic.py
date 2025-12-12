@@ -30,6 +30,12 @@ class Controller: # The brain
         # Connects the add grade button
         self.gui.add_grade_button.clicked.connect(self.add_grade)
 
+        # Connects the clear grades button
+        self.gui.clear_grades_button.clicked.connect(self.clear_scores_and_grades)
+
+        # Connects the view grades button
+        self.gui.view_grades_button.clicked.connect(self.displays_grades)
+
     def change_page_index(self, page): # Changes the stacked widgets according to index number
         self.gui.stackedWidget.setCurrentIndex(page)
 
@@ -55,6 +61,7 @@ class Controller: # The brain
         else:
             self.csv_file_add_data(student_name)
             self.gui.create_a_class_output_message.setText(f"Student {student_name} has been added to the roster")
+            self.gui.student_names_combo_box.addItem(student_name)
             self.gui.student_name_input.clear()
 
     def remove_student_button(self): # Removes student's name from roster.csv and display error messages when applicable
@@ -98,8 +105,8 @@ class Controller: # The brain
             reader = csv.DictReader(roster)
             for row in reader:
                 displayed_names.append(row["Name"])
-        split_into_different_lines = "\n".join(displayed_names)
-        self.gui.view_roster_info_label.setText(split_into_different_lines)
+        displayed_line = "\n".join(displayed_names)
+        self.gui.view_roster_info_label.setText(displayed_line)
 
     def get_test_score(self): # Gets test score input and checks for errors accordingly. Otherwise, returns the test score
         test_score = self.gui.test_grade_input.text().strip()
@@ -139,7 +146,65 @@ class Controller: # The brain
                 writer.writeheader()
                 writer.writerows(reader)
 
+            self.grade_student() # Should update the entire roster grades if there is a new best score
+
             self.gui.test_grader_output_message.setText(f"Test score of {test_score} has been added for {selected_student}")
+            self.gui.test_grade_input.clear()
+
+    def grade_student(self): # Will grade ALL students in roster.csv when called
+        best_score = self.get_best_score()
+
+        with open("roster.csv", "r", newline="", encoding="utf-8") as roster:
+            reader = csv.DictReader(roster)
+            rows = list(reader)
+            fieldnames = reader.fieldnames
+
+        for row in rows:
+            score = row["Test Score"].strip()
+            if score != "":
+                try:
+                    score = int(score)
+                    row["Grade"] = self.score_grading(score, best_score)
+                except ValueError:
+                    row["Grade"] = ""
+
+        with open("roster.csv", "w", newline="", encoding="utf-8") as roster:
+            writer = csv.DictWriter(roster, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def clear_scores_and_grades(self):
+        with open("roster.csv", "r", newline="", encoding="utf-8") as roster:
+            reader = csv.DictReader(roster)
+            rows = list(reader)
+            fieldnames = reader.fieldnames
+
+        for row in rows:
+            row["Test Score"] = ""
+            row["Grade"] = ""
+
+        with open("roster.csv", "w", newline="", encoding="utf-8") as roster:
+            writer = csv.DictWriter(roster, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+        self.gui.test_grader_output_message.setText(f"All test scores and grades have been cleared")
+
+    def displays_grades(self): # Shows the grades and sets them up in the label
+        lines = []
+        with open(f"roster.csv", "r", newline="", encoding="utf-8") as roster:
+            reader = csv.DictReader(roster)
+            for row in reader:
+                name = row.get("Name", "")
+                score = row.get("Test Score", "")
+                if score == "":
+                    score = "N/A"
+                grade = row.get("Grade", "")
+                if grade == "":
+                    grade = "N/A"
+                lines.append(f"{name}, Score: {score} - Grade: {grade}")
+        displayed_line = "\n".join(lines)
+        self.gui.view_grades_info_label.setText(displayed_line)
 
     """
     NOTICE: The code related to changing the label according to what the combo box selection is was made with the help of
@@ -157,8 +222,6 @@ class Controller: # The brain
             for row in reader:
                 self.gui.student_names_combo_box.addItem(row["Name"])
 
-        #self.gui.student_names_combo_box.currentTextChanged.connect(self.update_student_name_label)
-
         if self.gui.student_names_combo_box.count() > 0:
             self.update_student_name_label(self.gui.student_names_combo_box.currentText())
 
@@ -167,7 +230,7 @@ class Controller: # The brain
 
     # The functions below are static methods. These functions do not utilize objects bound by class Controller and are static.
     @staticmethod
-    def does_student_exist(student_name):
+    def does_student_exist(student_name): # Checks if a student with the same name is already in csv file or not
         try:  # Opens roster.csv, skips the first line, then reads the first column for matching names
             with open("roster.csv", "r", newline="") as roster:
                 reader = csv.reader(roster)
@@ -179,10 +242,46 @@ class Controller: # The brain
         return False
 
     @staticmethod
-    def csv_file_add_data(student_name):
+    def csv_file_add_data(student_name): # Adds student data to roster.csv
         does_file_exists = os.path.exists("roster.csv") # Checks if roster.csv file exists or not
         with open ("roster.csv", "a", newline="") as roster:
             writer = csv.writer(roster)
             if not does_file_exists: # Should does_file_exist returns false, this will write the header of the new file that was just created.
                 writer.writerow(["Name", "Test Score", "Grade"])
             writer.writerow([student_name, "", ""]) # Only writes student_name in the row
+
+    @staticmethod
+    def score_grading(score, best_score): # This function was taken directly from my code submitted for lab 2. It is the grading system used for lab 2
+        if best_score is None:
+            return None
+        else:
+            if score >= best_score - 10:
+                grade = "A"
+            elif score >= best_score - 20:
+                grade = "B"
+            elif score >= best_score - 30:
+                grade = "C"
+            elif score >= best_score - 40:
+                grade = "D"
+            else:
+                grade = "F"
+        return grade
+
+    @staticmethod
+    def get_best_score(): # Goes through roster.csv Test Score column, then returns the highest value
+        test_scores = set()
+
+        with open(f"roster.csv", "r", newline="", encoding="utf-8") as roster:
+            reader = csv.DictReader(roster)
+            for row in reader:
+                value = row["Test Score"]
+                if value != "":
+                    try:
+                        test_scores.add(int(value))
+                    except ValueError:
+                        pass
+
+        if not test_scores: # If there are no test scores available, nothing will be returned
+            return None
+
+        return max(test_scores)
