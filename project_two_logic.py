@@ -23,6 +23,13 @@ class Controller: # The brain
         # Connects the view roster button
         self.gui.view_class_roster_button.clicked.connect(self.view_roster)
 
+        # Sets up the combo box
+        self.gui.student_names_combo_box.currentTextChanged.connect(self.update_student_name_label)
+        self.student_name_box()
+
+        # Connects the add grade button
+        self.gui.add_grade_button.clicked.connect(self.add_grade)
+
     def change_page_index(self, page): # Changes the stacked widgets according to index number
         self.gui.stackedWidget.setCurrentIndex(page)
 
@@ -42,7 +49,7 @@ class Controller: # The brain
         if self.does_student_exist(student_name): # Output message if the student's name is already in roster.csv
             self.gui.create_a_class_output_message.setText("Student already exists. If this student shares the exact same name as another student, please add an indicator as to which student is which.")
             return
-        if self.does_student_exist == "File not found error": # Output message if roster.csv does not exist and the program was unable to create another roster.csv file for some reason
+        if self.does_student_exist(student_name) == "File not found error": # Output message if roster.csv does not exist and the program was unable to create another roster.csv file for some reason
             self.gui.create_a_class_output_message.setText("Uh oh, something went terribly wrong! File: 'roster.csv' does not exist!")
             return
         else:
@@ -58,7 +65,7 @@ class Controller: # The brain
         if not self.does_student_exist(student_name):
             self.gui.create_a_class_output_message.setText("Student does not exist.")
             return
-        if self.does_student_exist == "File not found error":  # Output message if roster.csv does not exist and the program was unable to create another roster.csv file for some reason
+        if self.does_student_exist(student_name) == "File not found error":  # Output message if roster.csv does not exist and the program was unable to create another roster.csv file for some reason
             self.gui.create_a_class_output_message.setText("Uh oh, something went terribly wrong! File: 'roster.csv' does not exist!")
         else:
             self.csv_file_remove_data(student_name)
@@ -85,7 +92,7 @@ class Controller: # The brain
             writer.writerow(header)
             writer.writerows(do_not_remove)
 
-    def view_roster(self):
+    def view_roster(self): # List out all names in roster on view_roster page. One name per line
         displayed_names = []
         with open("roster.csv", "r", newline="", encoding="utf-8") as roster:
             reader = csv.DictReader(roster)
@@ -93,6 +100,70 @@ class Controller: # The brain
                 displayed_names.append(row["Name"])
         split_into_different_lines = "\n".join(displayed_names)
         self.gui.view_roster_info_label.setText(split_into_different_lines)
+
+    def get_test_score(self): # Gets test score input and checks for errors accordingly. Otherwise, returns the test score
+        test_score = self.gui.test_grade_input.text().strip()
+
+        if test_score == "":
+            return None, "Empty"
+        if not test_score.isdigit():
+            return None, "String"
+        if test_score.isdigit() and (int(test_score) > 100 or int(test_score) < 0):
+            return None, "Value"
+
+        return int(test_score), None
+
+    def add_grade(self): # Adds test score to selected student and raises errors when appropriate
+        test_score, test_error = self.get_test_score()
+
+        if test_error == "Empty":
+            self.gui.test_grader_output_message.setText("No grade was entered")
+            return
+        if test_error == "String":
+            self.gui.test_grader_output_message.setText("Please enter a whole number")
+            return
+        if test_error == "Value":
+            self.gui.test_grader_output_message.setText("Please a number between 0 and 100")
+            return
+        else:
+            selected_student = self.gui.student_names_combo_box.currentText()
+
+            with open("roster.csv", "r", newline="", encoding="utf-8") as roster:
+                reader = list(csv.DictReader(roster))
+            for row in reader:
+                if row["Name"] == selected_student:
+                    row["Test Score"] = str(test_score)
+
+            with open("roster.csv", "w", newline="", encoding="utf-8") as roster:
+                writer = csv.DictWriter(roster, fieldnames=["Name", "Test Score", "Grade"])
+                writer.writeheader()
+                writer.writerows(reader)
+
+            self.gui.test_grader_output_message.setText(f"Test score of {test_score} has been added for {selected_student}")
+
+    """
+    NOTICE: The code related to changing the label according to what the combo box selection is was made with the help of
+    AI. I was unable to find good references that I understood that did what I wanted. 
+    Adding names to combo box was made with references from: https://www.pythonguis.com/docs/qcombobox/
+    """
+    def student_name_box(self):
+        self.gui.student_names_combo_box.clear()
+
+        if not os.path.exists('roster.csv'):
+            return
+
+        with open("roster.csv", "r", newline="", encoding="utf-8") as roster:
+            reader = csv.DictReader(roster)
+            for row in reader:
+                self.gui.student_names_combo_box.addItem(row["Name"])
+
+        #self.gui.student_names_combo_box.currentTextChanged.connect(self.update_student_name_label)
+
+        if self.gui.student_names_combo_box.count() > 0:
+            self.update_student_name_label(self.gui.student_names_combo_box.currentText())
+
+    def update_student_name_label(self, name):
+        self.gui.test_grader_student_name_label.setText(name)
 
     # The functions below are static methods. These functions do not utilize objects bound by class Controller and are static.
     @staticmethod
@@ -113,5 +184,5 @@ class Controller: # The brain
         with open ("roster.csv", "a", newline="") as roster:
             writer = csv.writer(roster)
             if not does_file_exists: # Should does_file_exist returns false, this will write the header of the new file that was just created.
-                writer.writerow(["Student Name", "Test Score", "Grade"])
+                writer.writerow(["Name", "Test Score", "Grade"])
             writer.writerow([student_name, "", ""]) # Only writes student_name in the row

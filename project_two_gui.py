@@ -3,7 +3,6 @@
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-
 class GUI(object):
     def setupUi(self, window):
         window.setObjectName("window")
@@ -102,19 +101,19 @@ class GUI(object):
 "")
         self.go_to_create_class_button.setObjectName("go_to_create_class_button")
         self.test_grader_student_name_label = QtWidgets.QLabel(parent=self.test_grader_page)
-        self.test_grader_student_name_label.setGeometry(QtCore.QRect(200, 130, 221, 51))
+        self.test_grader_student_name_label.setGeometry(QtCore.QRect(110, 120, 400, 50))
         self.test_grader_student_name_label.setStyleSheet("font: 16pt \"MS Shell Dlg 2\";\n"
 "color: rgb(0, 0, 0);")
         self.test_grader_student_name_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.test_grader_student_name_label.setObjectName("test_grader_student_name_label")
         self.student_test_grade_label = QtWidgets.QLabel(parent=self.test_grader_page)
-        self.student_test_grade_label.setGeometry(QtCore.QRect(10, 210, 211, 30))
+        self.student_test_grade_label.setGeometry(QtCore.QRect(10, 200, 211, 30))
         self.student_test_grade_label.setStyleSheet("font: 12pt \"MS Shell Dlg 2\";\n"
 "color: rgb(0, 0, 0);")
         self.student_test_grade_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.student_test_grade_label.setObjectName("student_test_grade_label")
         self.test_grade_input = QtWidgets.QLineEdit(parent=self.test_grader_page)
-        self.test_grade_input.setGeometry(QtCore.QRect(230, 200, 61, 41))
+        self.test_grade_input.setGeometry(QtCore.QRect(230, 190, 61, 41))
         self.test_grade_input.setStyleSheet("background-color: rgb(255,255,255);\n"
 "border: 2px solid rgb(0,0,0);\n"
 "    border-radius: 5px;\n"
@@ -125,7 +124,7 @@ class GUI(object):
         self.test_grade_input.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.test_grade_input.setObjectName("test_grade_input")
         self.add_grade_button = QtWidgets.QPushButton(parent=self.test_grader_page)
-        self.add_grade_button.setGeometry(QtCore.QRect(490, 200, 131, 41))
+        self.add_grade_button.setGeometry(QtCore.QRect(490, 190, 131, 41))
         self.add_grade_button.setStyleSheet("background-color: rgb(255,255,255);\n"
 "border: 2px solid rgb(0,0,0);\n"
 "    border-radius: 15px;\n"
@@ -134,7 +133,7 @@ class GUI(object):
 "")
         self.add_grade_button.setObjectName("add_grade_button")
         self.test_grader_output_message = QtWidgets.QLabel(parent=self.test_grader_page)
-        self.test_grader_output_message.setGeometry(QtCore.QRect(70, 270, 501, 151))
+        self.test_grader_output_message.setGeometry(QtCore.QRect(70, 250, 501, 151))
         self.test_grader_output_message.setStyleSheet("font: 12pt \"MS Shell Dlg 2\";\n"
 "color: rgb(0, 0, 0);")
         self.test_grader_output_message.setText("")
@@ -142,7 +141,7 @@ class GUI(object):
         self.test_grader_output_message.setWordWrap(True)
         self.test_grader_output_message.setObjectName("test_grader_output_message")
         self.clear_grades_button = QtWidgets.QPushButton(parent=self.test_grader_page)
-        self.clear_grades_button.setGeometry(QtCore.QRect(440, 450, 141, 41))
+        self.clear_grades_button.setGeometry(QtCore.QRect(440, 430, 141, 41))
         self.clear_grades_button.setStyleSheet("background-color: rgb(255,255,255);\n"
 "border: 2px solid rgb(0,0,0);\n"
 "    border-radius: 15px;\n"
@@ -151,7 +150,7 @@ class GUI(object):
 "")
         self.clear_grades_button.setObjectName("clear_grades_button")
         self.view_grades_button = QtWidgets.QPushButton(parent=self.test_grader_page)
-        self.view_grades_button.setGeometry(QtCore.QRect(60, 450, 141, 41))
+        self.view_grades_button.setGeometry(QtCore.QRect(60, 430, 141, 41))
         self.view_grades_button.setStyleSheet("background-color: rgb(255,255,255);\n"
 "border: 2px solid rgb(0,0,0);\n"
 "    border-radius: 15px;\n"
@@ -159,15 +158,15 @@ class GUI(object):
 "font: 12pt \"MS Shell Dlg 2\";\n"
 "")
         self.view_grades_button.setObjectName("view_grades_button")
-        self.start_grading_button = QtWidgets.QPushButton(parent=self.test_grader_page)
-        self.start_grading_button.setGeometry(QtCore.QRect(240, 80, 141, 41))
-        self.start_grading_button.setStyleSheet("background-color: rgb(255,255,255);\n"
+        self.student_names_combo_box = QtWidgets.QComboBox(parent=self.test_grader_page)
+        self.student_names_combo_box.setGeometry(QtCore.QRect(180, 80, 261, 31))
+        self.student_names_combo_box.setStyleSheet("background-color: rgb(255,255,255);\n"
 "border: 2px solid rgb(0,0,0);\n"
-"    border-radius: 15px;\n"
 "color: rgb(0,0,0);\n"
 "font: 12pt \"MS Shell Dlg 2\";\n"
 "")
-        self.start_grading_button.setObjectName("start_grading_button")
+        self.student_names_combo_box.setEditable(False)
+        self.student_names_combo_box.setObjectName("student_names_combo_box")
         self.stackedWidget.addWidget(self.test_grader_page)
         self.view_roster_page = QtWidgets.QWidget()
         self.view_roster_page.setObjectName("view_roster_page")
@@ -449,7 +448,6 @@ class GUI(object):
         self.add_grade_button.setText(_translate("window", "Add Grade"))
         self.clear_grades_button.setText(_translate("window", "Clear Grades"))
         self.view_grades_button.setText(_translate("window", "View Grades"))
-        self.start_grading_button.setText(_translate("window", "Start Grading"))
         self.view_roster_title_label.setText(_translate("window", "View Class Roster"))
         self.view_roster_back_button.setText(_translate("window", "Back"))
         self.student_name_label_4.setText(_translate("window", "Student\'s Full Name"))
